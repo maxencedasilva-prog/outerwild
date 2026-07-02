@@ -1,0 +1,10 @@
+node_modules/
+.gemini/
+.agents/
+.vscode/
+Thumbs.db
+Desktop.ini
+edge_diagnose_profile/
+*.zip
+*.rar
+*.tar.gz

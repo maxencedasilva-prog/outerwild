@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Surface de la Sablière Rouge — Exploration interactive</title>
+  <link rel="stylesheet" href="village_style.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    body {
+      background: #0d0603;
+      color: #ffd29e;
+    }
+    #info-panel {
+      border-color: rgba(220, 110, 40, 0.3);
+    }
+    #info-panel h2 {
+      color: #ffaa55;
+    }
+    #info-panel .subtitle {
+      color: #e58f2c;
+    }
+    #detail-panel {
+      border-color: rgba(220, 110, 40, 0.4);
+    }
+    #detail-panel h3 {
+      color: #ffaa55;
+    }
+    .village-label {
+      background: rgba(26, 12, 6, 0.85);
+      border: 1px solid rgba(220, 110, 40, 0.35);
+      color: #ffca95;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      cursor: pointer;
+      pointer-events: auto;
+      transition: all 0.2s;
+    }
+    .village-label:hover {
+      background: rgba(220, 110, 40, 0.25);
+      border-color: #ffaa55;
+      box-shadow: 0 0 8px rgba(255, 170, 85, 0.35);
+    }
+  </style>
+</head>
+<body>
+  <!-- Canvas 3D de la scène -->
+  <canvas id="canvas"></canvas>
+
+  <!-- Overlay UI -->
+  <div id="overlay">
+    <!-- Bouton Retour -->
+    <a href="index.html" id="btn-back" title="Retourner au système solaire">
+      ← Retour au système solaire
+    </a>
+
+    <!-- Panneau d'information principal -->
+    <div id="info-panel">
+      <h2>Surface de la Sablière Rouge</h2>
+      <p class="subtitle">Camp de Chert & Canyons Arides</p>
+      <p class="desc">
+        La Sablière Rouge (Ember Twin) est une planète désertique sculptée par d'immenses canyons rocheux. Sur sa surface sablonneuse, l'astronome Chert a établi son campement près d'un feu de camp crépitant. Armé de son télescope et de ses tambours, il observe et documente avec angoisse l'explosion des supernovas dans le ciel de l'univers, alors que la colonne de sable continue de drainer la matière.
+      </p>
+      
+      <div id="interactive-hint">
+        <strong>Interactions :</strong> Utilisez le clic gauche pour faire tourner la caméra, la molette pour zoomer, et cliquez sur les éléments surlignés pour en savoir plus.
+      </div>
+    </div>
+
+    <!-- Panneau dynamique au clic (Boîte d'info interactive) -->
+    <div id="detail-panel" class="hidden">
+      <h3 id="detail-title">Titre du détail</h3>
+      <p id="detail-desc">Description</p>
+      <button id="btn-detail-close">Fermer</button>
+    </div>
+  </div>
+
+  <!-- Script d'initialisation 3D -->
+  <script type="module" src="src/ember_twin.js"></script>
+</body>
+</html>

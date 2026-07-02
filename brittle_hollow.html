@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Intérieur de Cravité — Exploration interactive</title>
+  <link rel="stylesheet" href="village_style.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- Canvas 3D de la scène -->
+  <canvas id="canvas"></canvas>
+
+  <!-- Overlay UI -->
+  <div id="overlay">
+    <!-- Bouton Retour -->
+    <a href="index.html" id="btn-back" title="Retourner au système solaire">
+      ← Retour au système solaire
+    </a>
+
+    <!-- Panneau d'information principal -->
+    <div id="info-panel">
+      <h2>Intérieur de Cravité</h2>
+      <p class="subtitle">Croûte Instable & Cité Nomai</p>
+      <p class="desc">
+        Sous la croûte instable de Cravité se cache un immense réseau souterrain suspendu au-dessus d'un gouffre gravitationnel béant. Dans cette caverne géante, vous pouvez observer les ruines de la Cité Suspendue Nomai reliée par des passerelles de bois branlantes, le Gravicannon et le campement de l'archéologue Riebeck qui joue de son banjo pour tromper sa peur du vide.
+      </p>
+      
+      <div id="interactive-hint">
+        <strong>Interactions :</strong> Utilisez le clic gauche pour faire tourner la caméra, la molette pour zoomer, et cliquez sur les éléments surlignés pour en savoir plus.
+      </div>
+    </div>
+
+    <!-- Panneau dynamique au clic (Boîte d'info interactive) -->
+    <div id="detail-panel" class="hidden">
+      <h3 id="detail-title">Cité Suspendue</h3>
+      <p id="detail-desc">Description</p>
+      <button id="btn-detail-close">Fermer</button>
+    </div>
+  </div>
+
+  <!-- Script d'initialisation 3D -->
+  <script type="module" src="src/brittle_hollow.js"></script>
+</body>
+</html>

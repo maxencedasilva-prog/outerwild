@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sombronces — Exploration interactive</title>
+  <link rel="stylesheet" href="village_style.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- Canvas 3D de la scène -->
+  <canvas id="canvas"></canvas>
+
+  <!-- Overlay UI -->
+  <div id="overlay">
+    <!-- Bouton Retour -->
+    <a href="index.html" id="btn-back" title="Retourner au système solaire">
+      ← Retour au système solaire
+    </a>
+
+    <!-- Panneau d'information principal -->
+    <div id="info-panel">
+      <h2>Sombronces (Dark Bramble)</h2>
+      <p class="subtitle">Brouillard épais & Ronces infinies</p>
+      <p class="desc">
+        Une graine spatiale géante qui s'est étendue pour briser une ancienne planète de glace. Son intérieur est une anomalie dimensionnelle remplie d'un brouillard dense et étouffé, de ronces épineuses géantes et de coelacanthes aveugles mais féroces. Le pionnier Feldspar y a établi son campement.
+      </p>
+      
+      <div id="interactive-hint">
+        <strong>Interactions :</strong> Faites tourner la caméra avec le clic gauche, zoomez avec la molette, et cliquez sur le camp ou le coelacanthe pour explorer le brouillard.
+      </div>
+    </div>
+
+    <!-- Panneau dynamique au clic (Boîte d'info interactive) -->
+    <div id="detail-panel" class="hidden">
+      <h3 id="detail-title">Camp de Feldspar</h3>
+      <p id="detail-desc">Le campement de fortune du légendaire astronaute Feldspar, établi au cœur d'une ronse creuse et réchauffé par un petit feu de camp.</p>
+      <button id="btn-detail-close">Fermer</button>
+    </div>
+  </div>
+
+  <!-- Script d'initialisation 3D -->
+  <script type="module" src="src/dark_bramble.js"></script>
+</body>
+</html>

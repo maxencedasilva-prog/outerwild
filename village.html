@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Village d'Âtrebois — Exploration interactive</title>
+  <link rel="stylesheet" href="village_style.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- Canvas 3D de la scène -->
+  <canvas id="canvas"></canvas>
+
+  <!-- Overlay UI -->
+  <div id="overlay">
+    <!-- Bouton Retour -->
+    <a href="index.html" id="btn-back" title="Retourner au système solaire">
+      ← Retour au système solaire
+    </a>
+
+    <!-- Panneau d'information principal -->
+    <div id="info-panel">
+      <h2>Village d'Âtrebois</h2>
+      <p class="subtitle">Cratère Central & Foyer des Hearthiens</p>
+      <p class="desc">
+        Niché au cœur d'un grand cratère volcanique éteint, le village d'Âtrebois abrite l'unique espèce pensante native du système. L'ambiance y est paisible, rythmée par les murmures du vent dans les sapins, les grondements lointains des geysers d'eau chaude et la lueur réconfortante du feu de camp central où Slate joue du banjo.
+      </p>
+      
+      <div id="interactive-hint">
+        <strong>Interactions :</strong> Utilisez le clic gauche pour faire tourner la caméra, la molette pour zoomer, et cliquez sur les éléments surlignés pour en savoir plus.
+      </div>
+    </div>
+
+    <!-- Panneau dynamique au clic (Boîte d'info interactive) -->
+    <div id="detail-panel" class="hidden">
+      <h3 id="detail-title">Observatoire</h3>
+      <p id="detail-desc">La tour de pierre abritant le télescope d'Hal et l'inestimable musée Nomai.</p>
+      <button id="btn-detail-close">Fermer</button>
+    </div>
+  </div>
+
+  <!-- Script d'initialisation 3D -->
+  <script type="module" src="src/village.js"></script>
+</body>
+</html>

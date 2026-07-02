@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Léviathe — Exploration interactive</title>
+  <link rel="stylesheet" href="village_style.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- Canvas 3D de la scène -->
+  <canvas id="canvas"></canvas>
+
+  <!-- Overlay UI -->
+  <div id="overlay">
+    <!-- Bouton Retour -->
+    <a href="index.html" id="btn-back" title="Retourner au système solaire">
+      ← Retour au système solaire
+    </a>
+
+    <!-- Panneau d'information principal -->
+    <div id="info-panel">
+      <h2>Léviathe (Giant's Deep)</h2>
+      <p class="subtitle">Géante gazeuse & Océan sans fin</p>
+      <p class="desc">
+        Une planète géante entièrement recouverte d'un océan vert tumultueux. Son atmosphère est parcourue de cyclones titanesques qui soulèvent périodiquement les îles flottantes pour les propulser hors de l'atmosphère avant qu'elles ne retombent dans l'eau. Gabbro y médite tranquillement dans son hamac sur l'une des îles.
+      </p>
+      
+      <div id="interactive-hint">
+        <strong>Interactions :</strong> Faites tourner la caméra avec le clic gauche, zoomez avec la molette, et cliquez sur les îles ou les tornades pour explorer.
+      </div>
+    </div>
+
+    <!-- Panneau dynamique au clic (Boîte d'info interactive) -->
+    <div id="detail-panel" class="hidden">
+      <h3 id="detail-title">L'île de Gabbro</h3>
+      <p id="detail-desc">Une île rocheuse où le voyageur Gabbro se détend en jouant de la flûte dans son hamac.</p>
+      <button id="btn-detail-close">Fermer</button>
+    </div>
+
+    <!-- Bouton de navigation vers le cœur en bas à droite -->
+    <a href="#core" id="btn-dive-core" class="btn-action" style="position: fixed; bottom: 24px; right: 24px; width: auto; z-index: 10; padding: 12px 24px; text-decoration: none; display: inline-block;">Plonger dans le cœur</a>
+  </div>
+
+  <!-- Script d'initialisation 3D -->
+  <script type="module" src="src/giants_deep.js"></script>
+</body>
+</html>

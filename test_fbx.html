@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="status">Loading FBX...</div>
+  <pre id="output"></pre>
+  <script type="module">
+    import * as THREE from 'three';
+    import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
+
+    const statusEl = document.getElementById('status');
+    const outputEl = document.getElementById('output');
+
+    const loader = new FBXLoader();
+    loader.load('Proxies/Proxy_BH.fbx', 
+      (fbx) => {
+        statusEl.textContent = "FBX Loaded Successfully!";
+        let meshCount = 0;
+        let totalVertices = 0;
+        const meshNames = [];
+
+        fbx.traverse(child => {
+          if (child.isMesh) {
+            meshCount++;
+            totalVertices += child.geometry.attributes.position.count;
+            if (meshNames.length < 50) {
+              meshNames.push(`${child.name} (${child.geometry.attributes.position.count} vertices)`);
+            }
+          }
+        });
+
+        outputEl.textContent = `Total Meshes: ${meshCount}\nTotal Vertices: ${totalVertices}\n\nFirst 50 Meshes:\n` + meshNames.join('\n');
+      },
+      (xhr) => {
+        statusEl.textContent = `Progress: ${((xhr.loaded / xhr.total) * 100).toFixed(1)}%`;
+      },
+      (err) => {
+        statusEl.textContent = "Error loading FBX: " + err.message;
+        console.error(err);
+      }
+    );
+  </script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Outer Wilds — Système Solaire Interactif</title>
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+  <div id="flash"></div>
+  <div id="teleport-overlay"></div>
+
+  <!-- ── Vignette (assombrissement des bords en mode onduloscope) ──── -->
+  <div id="vignette"></div>
+
+  <!-- ── Onduloscope (touche Y) ───────────────────────────────────── -->
+  <div id="onduloscope">
+    <div class="ondo-reticle">
+      <!-- Ondes rayonnantes -->
+      <div class="ondo-wave ondo-wave--1"></div>
+      <div class="ondo-wave ondo-wave--2"></div>
+      <div class="ondo-wave ondo-wave--3"></div>
+      <!-- Anneaux fixes -->
+      <div class="ondo-ring ondo-ring--inner"></div>
+      <div class="ondo-ring ondo-ring--outer"></div>
+      <!-- Repères de visée (4 coins) -->
+      <div class="ondo-corner ondo-corner--tl"></div>
+      <div class="ondo-corner ondo-corner--tr"></div>
+      <div class="ondo-corner ondo-corner--bl"></div>
+      <div class="ondo-corner ondo-corner--br"></div>
+      <!-- Point central -->
+      <div class="ondo-dot"></div>
+    </div>
+    <!-- Libellé de signal -->
+    <p id="ondo-signal">En écoute…</p>
+    <!-- Distance à l'astre visé -->
+    <p id="ondo-distance"></p>
+    <p class="ondo-hint">[Y] Désactiver</p>
+
+    <!-- Oscilloscope (onde de friture / signal) -->
+    <canvas id="ondo-scope"></canvas>
+  </div>
+
+  <div id="overlay">
+
+    <!-- ── Sidebar navigation ───────────────────────────────────────── -->
+    <nav id="sidebar">
+      <button id="btn-sidebar-toggle" title="Réduire le menu">◀</button>
+      <div id="sidebar-header">
+        <span id="sidebar-title">Outer Wilds</span>
+        <button id="btn-global" class="disabled" title="Revenir à la vue d'ensemble">
+          Vue globale
+        </button>
+        <button id="btn-onduloscope" title="Activer ou désactiver l'onduloscope">
+          Onduloscope [Y]
+        </button>
+      </div>
+
+      <ul id="body-list">
+        <li class="body-item" data-body="Soleil">Soleil</li>
+        <li class="body-item body-sub" data-body="Station Solaire">Station Solaire</li>
+        <li class="body-item body-group-label">Sablières Jumelles</li>
+        <li class="body-item body-sub" data-body="Sablière Rouge">Sablière Rouge</li>
+        <li class="body-item body-sub" data-body="Sablière Noire">Sablière Noire</li>
+        <li class="body-item" data-body="Âtrebois">Âtrebois</li>
+        <li class="body-item" data-body="Cravité">Cravité</li>
+        <li class="body-item" data-body="Léviathe">Léviathe</li>
+        <li class="body-item body-sub" data-body="Lance-Sondes Orbital">Lance-Sondes Orbital</li>
+        <li class="body-item" data-body="Sombronces">Sombronces</li>
+        <li class="body-item" data-body="L'Intrus">L'Intrus</li>
+        <li class="body-item body-group-label">Trou Blanc</li>
+        <li class="body-item body-sub" data-body="Trou Blanc">Trou Blanc</li>
+        <li class="body-item body-sub" data-body="Station du Trou Blanc">Station du Trou Blanc</li>
+      </ul>
+    </nav>
+
+    <!-- ── Info panel (bottom-right) ───────────────────────────────── -->
+    <div id="info-panel" class="hidden">
+      <div id="panel-head">
+        <h2 id="planet-name"></h2>
+        <button id="btn-close">Fermer</button>
+      </div>
+      <div id="planet-type"></div>
+      <div id="planet-stat"></div>
+      <p id="planet-desc"></p>
+      <button id="btn-explore-planet" class="hidden">Explorer l'astre</button>
+    </div>
+
+    <!-- ── Onboarding hint ───────────────────────────────────────────── -->
+    <div id="onboarding">Sélectionnez un astre pour l'explorer</div>
+
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

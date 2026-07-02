@@ -1,0 +1,555 @@
+:root {
+  --sidebar-width: 210px;
+}
+
+body.sidebar-collapsed {
+  --sidebar-width: 0px;
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ── Vignette (mode onduloscope) ────────────────────────────────────────── */
+#vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 8;
+  background: radial-gradient(
+    ellipse 65% 65% at center,
+    transparent 35%,
+    rgba(0, 0, 0, 0.72) 100%
+  );
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+#vignette.active { opacity: 1; }
+
+/* ── Onduloscope UI ─────────────────────────────────────────────────────── */
+#onduloscope {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 9;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  gap: 18px;
+}
+#onduloscope.active { opacity: 1; }
+
+/* Réticule */
+.ondo-reticle {
+  position: relative;
+  width: 90px;
+  height: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Anneaux fixes */
+.ondo-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(140, 210, 255, 0.30);
+}
+.ondo-ring--inner { width: 38px; height: 38px; }
+.ondo-ring--outer { width: 68px; height: 68px; }
+
+/* Ondes rayonnantes (pulse) */
+.ondo-wave {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(140, 210, 255, 0.55);
+  animation: ondo-pulse 2.4s ease-out infinite;
+}
+.ondo-wave--1 { width: 38px; height: 38px; animation-delay: 0s; }
+.ondo-wave--2 { width: 38px; height: 38px; animation-delay: 0.8s; }
+.ondo-wave--3 { width: 38px; height: 38px; animation-delay: 1.6s; }
+
+@keyframes ondo-pulse {
+  0%   { transform: scale(1);    opacity: 0.55; }
+  100% { transform: scale(2.6);  opacity: 0; }
+}
+
+/* Repères de coin (4 angles) */
+.ondo-corner {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-color: rgba(140, 210, 255, 0.70);
+  border-style: solid;
+}
+.ondo-corner--tl { top: 2px;  left: 2px;  border-width: 1px 0 0 1px; }
+.ondo-corner--tr { top: 2px;  right: 2px; border-width: 1px 1px 0 0; }
+.ondo-corner--bl { bottom: 2px; left: 2px;  border-width: 0 0 1px 1px; }
+.ondo-corner--br { bottom: 2px; right: 2px; border-width: 0 1px 1px 0; }
+
+/* Point central */
+.ondo-dot {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(160, 225, 255, 0.95);
+  box-shadow: 0 0 6px 2px rgba(140, 210, 255, 0.4);
+}
+
+/* Libellé de signal */
+#ondo-signal {
+  font-size: 0.60rem;
+  letter-spacing: 0.20em;
+  text-transform: uppercase;
+  color: rgba(140, 210, 255, 0.60);
+  transition: color 0.3s ease;
+}
+#ondo-signal.has-signal {
+  color: rgba(180, 240, 255, 0.95);
+  text-shadow: 0 0 8px rgba(140, 210, 255, 0.5);
+}
+
+.ondo-hint {
+  font-size: 0.52rem;
+  letter-spacing: 0.14em;
+  color: rgba(140, 210, 255, 0.25);
+  text-transform: uppercase;
+}
+
+/* Distance à l'astre visé */
+#ondo-distance {
+  font-size: 0.58rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(180, 240, 255, 0.85);
+  text-shadow: 0 0 6px rgba(140, 210, 255, 0.4);
+  display: none;
+}
+
+/* Oscilloscope (onde de friture / signal), ancré en bas de l'écran */
+#ondo-scope {
+  position: fixed;
+  left: 50%;
+  bottom: 30px;
+  transform: translateX(-50%);
+  width: min(420px, 70vw);
+  height: 60px;
+  background: rgba(4, 14, 22, 0.55);
+  border: 1px solid rgba(140, 210, 255, 0.25);
+  border-radius: 4px;
+}
+
+body {
+  background: #000;
+  overflow: hidden;
+  font-family: 'Georgia', 'Times New Roman', serif;
+  color: #d4b896;
+}
+
+#canvas {
+  position: fixed;
+  inset: 0;
+  display: block;
+  width: 100vw;
+  height: 100vh;
+}
+
+#overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* Push overlay content right of the sidebar */
+#hints, #info-panel {
+  margin-left: var(--sidebar-width);
+  transition: margin-left 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+#top-bar {
+  padding: 14px 24px;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.75) 0%, transparent 100%);
+}
+
+#title {
+  font-size: 1.05rem;
+  font-weight: normal;
+  letter-spacing: 0.18em;
+  color: #e8c880;
+  text-shadow: 0 0 20px rgba(232,200,128,0.45);
+  text-transform: uppercase;
+}
+
+/* Info panel */
+#info-panel {
+  position: absolute;
+  bottom: 28px;
+  right: 24px;
+  width: 272px;
+  background: rgba(4, 8, 18, 0.86);
+  border: 1px solid rgba(180,140,80,0.22);
+  border-radius: 8px;
+  padding: 14px 18px 16px;
+  pointer-events: all;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+#info-panel.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+}
+
+#panel-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+#planet-name {
+  flex: 1;
+  font-size: 1.0rem;
+  font-weight: normal;
+  color: #f0d898;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 10px rgba(240,216,152,0.30);
+  margin: 0;
+}
+
+#btn-close {
+  background: transparent;
+  border: 1px solid rgba(180,140,80,0.28);
+  color: #a07830;
+  padding: 3px 9px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+#btn-close:hover {
+  background: rgba(180,140,80,0.10);
+  border-color: rgba(180,140,80,0.50);
+  color: #c9a84c;
+}
+
+#planet-type {
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #c9a84c;
+  margin-bottom: 7px;
+}
+
+#planet-stat {
+  font-size: 0.70rem;
+  color: rgba(200,178,130,0.55);
+  letter-spacing: 0.03em;
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(180,140,80,0.12);
+}
+
+#planet-desc {
+  font-size: 0.76rem;
+  color: rgba(190,168,130,0.72);
+  line-height: 1.6;
+  margin: 0;
+}
+
+#btn-explore-planet {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
+  background: linear-gradient(135deg, rgba(140, 100, 40, 0.25) 0%, rgba(180, 140, 80, 0.15) 100%);
+  border: 1px solid rgba(180, 140, 80, 0.45);
+  color: #f0d898;
+  padding: 8px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: normal;
+  text-align: center;
+  transition: all 0.25s ease;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  pointer-events: all;
+}
+
+#btn-explore-planet:hover {
+  background: linear-gradient(135deg, rgba(180, 140, 80, 0.35) 0%, rgba(220, 180, 100, 0.25) 100%);
+  border-color: #f0d898;
+  box-shadow: 0 0 10px rgba(240, 216, 152, 0.25);
+  text-shadow: 0 0 5px rgba(240, 216, 152, 0.5);
+  transform: translateY(-1px);
+}
+
+#btn-explore-planet.hidden {
+  display: none;
+}
+
+/* ── Sidebar navigation ──────────────────────────────────────────────────── */
+#sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  width: 210px;
+  background: linear-gradient(160deg, rgba(4,8,20,0.88) 0%, rgba(6,10,24,0.80) 100%);
+  border-right: 1px solid rgba(180,140,80,0.14);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: flex;
+  flex-direction: column;
+  z-index: 20;
+  pointer-events: all;
+  transition: transform 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+body.sidebar-collapsed #sidebar {
+  transform: translateX(-100%);
+}
+
+#btn-sidebar-toggle {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 48px;
+  background: rgba(4, 8, 20, 0.92);
+  border: 1px solid rgba(180, 140, 80, 0.28);
+  border-left: none;
+  border-radius: 0 8px 8px 0;
+  color: #c9a84c;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  transition: all 0.3s ease;
+  z-index: 21;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  outline: none;
+}
+
+#btn-sidebar-toggle:hover {
+  background: rgba(180, 140, 80, 0.18);
+  color: #f0d898;
+}
+
+#sidebar-header {
+  padding: 20px 18px 14px;
+  border-bottom: 1px solid rgba(180,140,80,0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#sidebar-title {
+  font-size: 0.78rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #e8c880;
+  text-shadow: 0 0 16px rgba(232,200,128,0.40);
+}
+
+#btn-global, #btn-onduloscope {
+  background: rgba(180,140,80,0.10);
+  border: 1px solid rgba(180,140,80,0.30);
+  color: #c9a84c;
+  padding: 5px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-align: center;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+#btn-global:hover:not(.disabled), #btn-onduloscope:hover:not(.disabled) {
+  background: rgba(180,140,80,0.22);
+  border-color: rgba(180,140,80,0.60);
+  color: #f0d898;
+}
+
+#btn-global.disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+
+#btn-onduloscope.active {
+  background: rgba(140, 210, 255, 0.22);
+  border-color: rgba(140, 210, 255, 0.70);
+  color: #98e0f0;
+  text-shadow: 0 0 8px rgba(140, 210, 255, 0.4);
+}
+
+#body-list {
+  list-style: none;
+  overflow-y: auto;
+  flex: 1;
+  padding: 8px 0;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(180,140,80,0.18) transparent;
+}
+
+.body-item {
+  padding: 8px 20px;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  color: rgba(200,180,140,0.62);
+  cursor: pointer;
+  transition: color 0.18s, background 0.18s, padding-left 0.15s;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  position: relative;
+}
+
+.body-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #e8c880;
+  transform: scaleY(0);
+  transition: transform 0.18s;
+  transform-origin: center;
+}
+
+.body-item:not(.body-group-label):hover {
+  color: rgba(240,216,152,0.92);
+  background: rgba(180,140,80,0.07);
+  padding-left: 24px;
+}
+
+.body-item:not(.body-group-label):hover::before {
+  transform: scaleY(1);
+}
+
+.body-item.active {
+  color: #f0d898;
+  background: rgba(180,140,80,0.10);
+  padding-left: 24px;
+}
+
+.body-item.active::before {
+  transform: scaleY(1);
+}
+
+.body-group-label {
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  color: rgba(180,140,80,0.32);
+  text-transform: uppercase;
+  cursor: default;
+  padding-top: 14px;
+  padding-bottom: 3px;
+}
+
+.body-sub {
+  padding-left: 30px;
+}
+
+.body-sub:hover { padding-left: 34px !important; }
+.body-sub.active { padding-left: 34px !important; }
+
+/* Hints */
+#hints {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  background: rgba(0,0,0,0.55);
+  padding: 8px 18px;
+  border-radius: 20px;
+  border: 1px solid rgba(255,255,255,0.08);
+  transition: opacity 0.4s;
+}
+
+#hints p {
+  font-size: 0.72rem;
+  color: rgba(200,180,150,0.55);
+  letter-spacing: 0.04em;
+}
+
+#hints p + p { margin-top: 3px; }
+
+/* ── Onboarding hint ────────────────────────────────────────────────────── */
+#onboarding {
+  position: fixed;
+  bottom: 38px;
+  left: calc(50vw + var(--sidebar-width) / 2);
+  transform: translateX(-50%);
+  font-size: 0.70rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(200, 178, 130, 0.42);
+  pointer-events: none;
+  transition: left 0.35s cubic-bezier(0.25, 1, 0.5, 1), opacity 1.2s ease;
+  white-space: nowrap;
+}
+
+#onboarding.fade-out {
+  opacity: 0;
+}
+
+/* ── CSS2D Planet labels ─────────────────────────────────────────────────── */
+.planet-label {
+  display: none !important;
+}
+
+.planet-label:hover {
+  color: rgba(240, 216, 152, 0.95);
+}
+
+/* Supernova Reset Flash Overlay */
+#flash {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle, #ffffff 0%, #b8ecff 34%, #188bff 100%);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 9999;
+}
+#flash.active {
+  opacity: 1;
+  transition: opacity 0.12s ease-in;
+}
+#flash.fade-out {
+  opacity: 0;
+  transition: opacity 2.5s cubic-bezier(0.1, 0.8, 0.3, 1.0);
+}
+
+/* Gravitational teleportation transition overlay */
+#teleport-overlay {
+  position: fixed;
+  inset: 0;
+  background: #000000;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 9998;
+  transition: opacity 0.4s ease-in-out;
+}
+#teleport-overlay.active {
+  opacity: 1;
+}
+
